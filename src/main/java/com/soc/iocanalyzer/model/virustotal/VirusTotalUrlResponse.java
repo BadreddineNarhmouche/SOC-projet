@@ -1,0 +1,213 @@
+package com.soc.iocanalyzer.model.virustotal;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.Map;
+
+public class VirusTotalUrlResponse {
+
+    @JsonProperty("data")
+    private UrlData data;
+
+    public UrlData getData() {
+        return data;
+    }
+
+    public void setData(UrlData data) {
+        this.data = data;
+    }
+
+    public static class UrlData {
+        @JsonProperty("id")
+        private String id;
+
+        @JsonProperty("type")
+        private String type;
+
+        @JsonProperty("attributes")
+        private UrlAttributes attributes;
+
+        public String getId() {
+            return id;
+        }
+
+        public void setId(String id) {
+            this.id = id;
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        public void setType(String type) {
+            this.type = type;
+        }
+
+        public UrlAttributes getAttributes() {
+            return attributes;
+        }
+
+        public void setAttributes(UrlAttributes attributes) {
+            this.attributes = attributes;
+        }
+    }
+
+    public static class UrlAttributes {
+        @JsonProperty("last_analysis_stats")
+        private AnalysisStats lastAnalysisStats;
+
+        @JsonProperty("url")
+        private String url;
+
+        @JsonProperty("last_analysis_date")
+        private Long lastAnalysisDate;
+
+        @JsonProperty("last_analysis_results")
+        private Map<String, AnalysisResult> lastAnalysisResults;
+
+        public AnalysisStats getLastAnalysisStats() {
+            return lastAnalysisStats;
+        }
+
+        public void setLastAnalysisStats(AnalysisStats lastAnalysisStats) {
+            this.lastAnalysisStats = lastAnalysisStats;
+        }
+
+        public String getUrl() {
+            return url;
+        }
+
+        public void setUrl(String url) {
+            this.url = url;
+        }
+
+        public Long getLastAnalysisDate() {
+            return lastAnalysisDate;
+        }
+
+        public void setLastAnalysisDate(Long lastAnalysisDate) {
+            this.lastAnalysisDate = lastAnalysisDate;
+        }
+
+        public Map<String, AnalysisResult> getLastAnalysisResults() {
+            return lastAnalysisResults;
+        }
+
+        public void setLastAnalysisResults(Map<String, AnalysisResult> lastAnalysisResults) {
+            this.lastAnalysisResults = lastAnalysisResults;
+        }
+    }
+
+    public static class AnalysisStats {
+        @JsonProperty("harmless")
+        private Integer harmless;
+
+        @JsonProperty("malicious")
+        private Integer malicious;
+
+        @JsonProperty("suspicious")
+        private Integer suspicious;
+
+        @JsonProperty("undetected")
+        private Integer undetected;
+
+        @JsonProperty("timeout")
+        private Integer timeout;
+
+        public Integer getHarmless() {
+            return harmless;
+        }
+
+        public void setHarmless(Integer harmless) {
+            this.harmless = harmless;
+        }
+
+        public Integer getMalicious() {
+            return malicious;
+        }
+
+        public void setMalicious(Integer malicious) {
+            this.malicious = malicious;
+        }
+
+        public Integer getSuspicious() {
+            return suspicious;
+        }
+
+        public void setSuspicious(Integer suspicious) {
+            this.suspicious = suspicious;
+        }
+
+        public Integer getUndetected() {
+            return undetected;
+        }
+
+        public void setUndetected(Integer undetected) {
+            this.undetected = undetected;
+        }
+
+        public Integer getTimeout() {
+            return timeout;
+        }
+
+        public void setTimeout(Integer timeout) {
+            this.timeout = timeout;
+        }
+    }
+
+    public static class AnalysisResult {
+        @JsonProperty("category")
+        private String category;
+
+        @JsonProperty("engine_name")
+        private String engineName;
+
+        @JsonProperty("engine_version")
+        private String engineVersion;
+
+        @JsonProperty("result")
+        private String result;
+
+        @JsonProperty("method")
+        private String method;
+
+        public String getCategory() {
+            return category;
+        }
+
+        public void setCategory(String category) {
+            this.category = category;
+        }
+
+        public String getEngineName() {
+            return engineName;
+        }
+
+        public void setEngineName(String engineName) {
+            this.engineName = engineName;
+        }
+
+        public String getEngineVersion() {
+            return engineVersion;
+        }
+
+        public void setEngineVersion(String engineVersion) {
+            this.engineVersion = engineVersion;
+        }
+
+        public String getResult() {
+            return result;
+        }
+
+        public void setResult(String result) {
+            this.result = result;
+        }
+
+        public String getMethod() {
+            return method;
+        }
+
+        public void setMethod(String method) {
+            this.method = method;
+        }
+    }
+}

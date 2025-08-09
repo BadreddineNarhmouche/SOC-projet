@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: ioc-analyzer
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ioc_analyzer
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=1h
+
+# Configuration VirusTotal
+virustotal:
+  api-key: ${33c1c91d8a953a13f73713a57a5d9dfb886cc5682917e24d01db58e6774041fa}
+  base-url: https://www.virustotal.com/api/v3
+  timeout: 30s
+
+# Configuration JWT
+jwt:
+  secret: ${JWT_SECRET:your-secret-key-here-change-in-production}
+  expiration: 86400000 # 24h en millisecondes
+
+# Configuration de l'application
+app:
+  cors:
+    allowed-origins: "*"
+    allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+    allowed-headers: "*"
+  
+  logging:
+    level:
+      com.soc.iocanalyzer: DEBUG
+      org.springframework.security: DEBUG
+
+# Configuration Swagger
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method 

@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # Base de données PostgreSQL
+  postgres:
+    image: postgres:15
+    container_name: ioc-analyzer-postgres
+    environment:
+      POSTGRES_DB: postgre
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ioc-network
+
+  # Application Spring Boot
+  app:
+    build: .
+    container_name: ioc-analyzer-app
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=root
+      - VIRUSTOTAL_API_KEY=${VIRUSTOTAL_API_KEY:your-api-key-here}
+      - JWT_SECRET=${JWT_SECRET:your-secret-key-here}
+    depends_on:
+      - postgres
+    networks:
+      - ioc-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  ioc-network:
+    driver: bridge 

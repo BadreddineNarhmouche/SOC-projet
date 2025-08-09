@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IOC Analyzer - Analyseur d'Indicateurs de Compromission</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box; 
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .analysis-form {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideInLeft 1s ease-out;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideInRight 1s ease-out;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .threat-level {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .threat-malicious {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .threat-suspicious {
+            background: #ffa726;
+            color: white;
+        }
+
+        .threat-harmless {
+            background: #66bb6a;
+            color: white;
+        }
+
+        .threat-unknown {
+            background: #9e9e9e;
+            color: white;
+        }
+
+        .history-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-top: 30px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e1e5e9;
+            transition: background-color 0.3s ease;
+        }
+
+        .history-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #c62828;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #2e7d32;
+            margin-bottom: 20px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> IOC Analyzer</h1>
+            <p>Analysez vos Indicateurs de Compromission en temps réel</p>
+        </div>
+
+        <div class="main-content">
+            <div class="analysis-form">
+                <h2><i class="fas fa-search"></i> Analyse d'IOC</h2>
+                <form id="iocForm">
+                    <div class="form-group">
+                        <label for="iocValue">Valeur IOC :</label>
+                        <input type="text" id="iocValue" placeholder="Ex: 44d88612fea8a8f36de82e1278abb02f" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="iocType">Type d'IOC :</label>
+                        <select id="iocType" required>
+                            <option value="">Sélectionnez un type</option>
+                            <option value="HASH">Hash (MD5/SHA1/SHA256)</option>
+                            <option value="URL">URL</option>
+                            <option value="IP">Adresse IP</option>
+                            <option value="DOMAIN">Domaine</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="analyze-btn" id="analyzeBtn">
+                        <i class="fas fa-magnifying-glass"></i> Analyser
+                    </button>
+                </form>
+            </div>
+
+            <div class="results-section">
+                <h2><i class="fas fa-chart-line"></i> Résultats</h2>
+                <div id="results">
+                    <p style="text-align: center; color: #666; margin-top: 50px;">
+                        <i class="fas fa-info-circle"></i><br>
+                        Entrez une valeur IOC et cliquez sur "Analyser" pour commencer
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h2><i class="fas fa-history"></i> Historique des Analyses</h2>
+            <div id="history">
+                <p style="text-align: center; color: #666; margin-top: 20px;">
+                    Aucune analyse effectuée pour le moment
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/ioc';
+        const credentials = btoa('user:password');
+
+        document.getElementById('iocForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const iocValue = document.getElementById('iocValue').value.trim();
+            const iocType = document.getElementById('iocType').value;
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            if (!iocValue || !iocType) {
+                showError('Veuillez remplir tous les champs');
+                return;
+            }
+
+            // Afficher le loading
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyse en cours...';
+            
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_BASE}/lookup`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Basic ${credentials}`
+                    },
+                    body: JSON.stringify({
+                        iocValue: iocValue,
+                        iocType: iocType
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Erreur ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                showResult(result);
+                loadHistory();
+                
+            } catch (error) {
+                showError(`Erreur lors de l'analyse: ${error.message}`);
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '<i class="fas fa-magnifying-glass"></i> Analyser';
+            }
+        });
+
+        function showLoading() {
+            document.getElementById('results').innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Analyse en cours...</p>
+                </div>
+            `;
+        }
+
+        function showResult(result) {
+            const threatClass = `threat-${result.threatLevel.toLowerCase()}`;
+            const threatIcon = getThreatIcon(result.threatLevel);
+            
+            document.getElementById('results').innerHTML = `
+                <div class="result-card">
+                    <div class="threat-level ${threatClass}">
+                        ${threatIcon} ${result.threatLevel}
+                    </div>
+                    <h3>${result.iocValue}</h3>
+                    <p><strong>Type:</strong> ${result.iocType}</p>
+                    <p><strong>Analyse effectuée par:</strong> ${result.analyzedBy || 'Système'}</p>
+                    ${result.description ? `<p><strong>Description:</strong> ${result.description}</p>` : ''}
+                    ${result.detectionRatio ? `<p><strong>Taux de détection:</strong> ${result.detectionRatio}</p>` : ''}
+                    ${result.maliciousVendors ? `<p><strong>Vendeurs malveillants:</strong> ${result.maliciousVendors}/${result.totalVendors || 'N/A'}</p>` : ''}
+                    <p><strong>Date d'analyse:</strong> ${new Date(result.createdAt).toLocaleString('fr-FR')}</p>
+                </div>
+            `;
+        }
+
+        function getThreatIcon(threatLevel) {
+            const icons = {
+                'MALICIOUS': '<i class="fas fa-skull-crossbones"></i>',
+                'SUSPICIOUS': '<i class="fas fa-exclamation-triangle"></i>',
+                'HARMLESS': '<i class="fas fa-check-circle"></i>',
+                'UNKNOWN': '<i class="fas fa-question-circle"></i>'
+            };
+            return icons[threatLevel] || icons['UNKNOWN'];
+        }
+
+        function showError(message) {
+            document.getElementById('results').innerHTML = `
+                <div class="error">
+                    <i class="fas fa-exclamation-circle"></i> ${message}
+                </div>
+            `;
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch(`${API_BASE}/recent`, {
+                    headers: {
+                        'Authorization': `Basic ${credentials}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Erreur ${response.status}`);
+                }
+
+                const history = await response.json();
+                displayHistory(history);
+                
+            } catch (error) {
+                console.error('Erreur lors du chargement de l\'historique:', error);
+            }
+        }
+
+        function displayHistory(history) {
+            if (history.length === 0) {
+                document.getElementById('history').innerHTML = `
+                    <p style="text-align: center; color: #666; margin-top: 20px;">
+                        Aucune analyse récente
+                    </p>
+                `;
+                return;
+            }
+
+            const historyHtml = history.map(item => {
+                const threatClass = `threat-${item.threatLevel.toLowerCase()}`;
+                const threatIcon = getThreatIcon(item.threatLevel);
+                
+                return `
+                    <div class="history-item">
+                        <div>
+                            <strong>${item.iocValue}</strong><br>
+                            <small>${item.iocType} • ${new Date(item.createdAt).toLocaleString('fr-FR')}</small>
+                        </div>
+                        <div class="threat-level ${threatClass}">
+                            ${threatIcon} ${item.threatLevel}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('history').innerHTML = historyHtml;
+        }
+
+        // Charger l'historique au démarrage
+        loadHistory();
+    </script>
+</body>
+</html> 
